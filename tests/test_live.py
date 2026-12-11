@@ -75,5 +75,8 @@ async def test_organizations_and_organization(client):
     orgs = await call(client, "mkh_organizations", query="دانشگاه تهران")
     assert orgs["organizations"] and orgs["organizations"][0]["id"] == 3
     out = await call(client, "mkh_organization", org_id=3, limit=3)
-    assert out["course_count"] > 10 and len(out["courses"]) == 3
-    assert all(c["organization"]["id"] == 3 for c in out["courses"])
+    assert out["id"] == 3 and out["name"] and out["course_count"] > 10 and len(out["courses"]) == 3
+    # The profile omits the repeated publisher on course cards; browse keeps it.
+    browse = await call(client, "mkh_browse", organization_ids=[3], limit=3)
+    assert {c["id"] for c in out["courses"]} == {c["id"] for c in browse["courses"]}
+    assert all(c["organization"]["id"] == 3 for c in browse["courses"])
